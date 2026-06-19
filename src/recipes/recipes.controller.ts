@@ -21,11 +21,32 @@ export class RecipesController {
     return this.recipesService.findAll(Number(limit) || 30, Number(skip) || 0);
   }
 
-  @Get(':id')
-  findOne(
-    @Param('id')
-    id: string,
+  @Get('search')
+  search(
+    @Query('q')
+    q: string,
   ) {
+    return this.recipesService.search(q);
+  }
+
+  @Get('cuisine/search')
+  searchCuisine(
+    @Query('cuisine')
+    cuisine: string,
+  ) {
+    return this.recipesService.findByCuisine(cuisine);
+  }
+
+  @Get('meal/search')
+  searchMeal(
+    @Query('meal')
+    meal: string,
+  ) {
+    return this.recipesService.findByMealType(meal);
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
     return this.recipesService.findOne(+id);
   }
 
@@ -54,22 +75,6 @@ export class RecipesController {
     id: string,
   ) {
     return this.recipesService.remove(+id);
-  }
-
-  @Get('cuisine/search')
-  searchCuisine(
-    @Query('cuisine')
-    cuisine: string,
-  ) {
-    return this.recipesService.findByCuisine(cuisine);
-  }
-
-  @Get('meal/search')
-  searchMeal(
-    @Query('meal')
-    meal: string,
-  ) {
-    return this.recipesService.findByMealType(meal);
   }
 
   @Post('import')

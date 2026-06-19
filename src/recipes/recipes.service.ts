@@ -28,7 +28,6 @@ export class RecipesService {
 
   async findAll(limit = 30, skip = 0) {
     const recipes = await this.recipeModel.find().skip(skip).limit(limit);
-
     const total = await this.recipeModel.countDocuments();
 
     return {
@@ -73,11 +72,15 @@ export class RecipesService {
     return this.recipeModel.find({ mealType: meal });
   }
 
-  /**
-   * Inserts only the recipes whose `id` doesn't already exist in the
-   * collection. Does one lookup for all ids instead of one query per
-   * recipe, and is shared by importRecipes() and addEgyptianRecipes().
-   */
+  // NEW: matches the test in recipes.service.spec.ts, which expected this
+  // method to already exist.
+  search(term: string) {
+    const regex = new RegExp(term, 'i');
+    return this.recipeModel.find({
+      $or: [{ name: regex }, { cuisine: regex }],
+    });
+  }
+
   private async bulkInsertIfNotExists(recipes: any[]) {
     const ids = recipes.map((r) => r.id);
 
@@ -140,7 +143,8 @@ export class RecipesService {
         caloriesPerServing: 550,
         tags: ['Traditional'],
         userId: 200,
-        image: '',
+        image:
+          'https://www.chocolatesandchai.com/wp-content/uploads/2023/02/Egyptian-Koshari-Featured.jpg',
         rating: 4.9,
         reviewCount: 250,
         mealType: ['Lunch', 'Dinner'],

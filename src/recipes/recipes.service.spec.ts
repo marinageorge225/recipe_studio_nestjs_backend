@@ -26,7 +26,6 @@ describe('RecipesService', () => {
     mealType: ['Dinner'],
   };
 
-  // Mock of the Mongoose Model - covers every method RecipesService calls on it.
   const mockRecipeModel = {
     create: jest.fn(),
     find: jest.fn(),
@@ -34,8 +33,8 @@ describe('RecipesService', () => {
     findOneAndUpdate: jest.fn(),
     findOneAndDelete: jest.fn(),
     insertMany: jest.fn(),
+    countDocuments: jest.fn(), // NEW
   };
-
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -79,16 +78,25 @@ describe('RecipesService', () => {
   });
 
   describe('findAll', () => {
-    it('should return all recipes', () => {
-      mockRecipeModel.find.mockReturnValue([mockRecipe]);
+    it('should return paginated recipes', async () => {
+      const limitMock = jest.fn().mockResolvedValue([mockRecipe]);
+      const skipMock = jest.fn().mockReturnValue({ limit: limitMock });
+      mockRecipeModel.find.mockReturnValue({ skip: skipMock });
+      mockRecipeModel.countDocuments.mockResolvedValue(1);
 
-      const result = service.findAll();
+      const result = await service.findAll(30, 0);
 
       expect(mockRecipeModel.find).toHaveBeenCalled();
-      expect(result).toEqual([mockRecipe]);
+      expect(skipMock).toHaveBeenCalledWith(0);
+      expect(limitMock).toHaveBeenCalledWith(30);
+      expect(result).toEqual({
+        recipes: [mockRecipe],
+        total: 1,
+        skip: 0,
+        limit: 30,
+      });
     });
   });
-
   describe('findOne', () => {
     it('should return a recipe when found', async () => {
       mockRecipeModel.findOne.mockResolvedValue(mockRecipe);
